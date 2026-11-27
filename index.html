@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerPoint HTML Slides</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#111318;color:#f5f5f5}
+body{min-height:100vh;display:flex;flex-direction:column}
+header{padding:12px 18px;background:#1a1c22;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{font-size:15px}
+header span{font-size:12px;color:#c5c6cc}
+main{width:100%;max-width:1600px;margin:auto;padding:16px;flex:1;display:grid;place-items:center}
+.slide{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 104px);object-fit:contain;box-shadow:0 12px 36px #0008}
+nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px}
+button,.download{font:inherit;color:#fff;text-decoration:none;background:#292c35;border:1px solid #525561;border-radius:7px;padding:8px 13px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.counter{min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.viewer{display:flex;flex-direction:column;min-height:calc(100vh - 52px)}
+.viewer main{flex:1}
+.slide-picker{max-width:140px;padding:8px;background:#292c35;color:#fff;border:1px solid #525561;border-radius:7px;font:inherit}
+@media(max-width:600px){header span{display:none}main{padding:6px}.slide{max-height:calc(100vh - 86px)}}
+</style></head>
+<body><div class="viewer"><header><strong>PowerPoint HTML Slides</strong>
+<span>8 slides · Use the controls to present or download slides</span></header>
+<main><img id="slide" class="slide" src="slides/slide-01.png" alt="Slide 1"></main>
+<nav aria-label="Slide controls"><button id="previous" type="button">← Previous</button>
+<select id="slide-picker" class="slide-picker" aria-label="Choose slide"></select>
+<span id="counter" class="counter" aria-live="polite"></span>
+<button id="next" type="button">Next →</button>
+<a id="download" class="download" href="slides/slide-01.html" download="slide-01.html">Download slide as HTML</a>
+<button id="fullscreen" type="button">Fullscreen</button></nav></div>
+<script>
+const slides = [{"image": "slides/slide-01.png", "html": "slides/slide-01.html"}, {"image": "slides/slide-02.png", "html": "slides/slide-02.html"}, {"image": "slides/slide-03.png", "html": "slides/slide-03.html"}, {"image": "slides/slide-04.png", "html": "slides/slide-04.html"}, {"image": "slides/slide-05.png", "html": "slides/slide-05.html"}, {"image": "slides/slide-06.png", "html": "slides/slide-06.html"}, {"image": "slides/slide-07.png", "html": "slides/slide-07.html"}, {"image": "slides/slide-08.png", "html": "slides/slide-08.html"}];
+const image = document.getElementById("slide");
+const picker = document.getElementById("slide-picker");
+const counter = document.getElementById("counter");
+const download = document.getElementById("download");
+let current = 0;
+slides.forEach((_, i) => {
+  const option = document.createElement("option");
+  option.value = i;
+  option.textContent = `Slide ${i + 1}`;
+  picker.appendChild(option);
+});
+function showSlide(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  image.src = slides[current].image;
+  image.alt = `Slide ${current + 1}`;
+  download.href = slides[current].html;
+  download.download = `slide-${String(current + 1).padStart(2, "0")}.html`;
+  picker.value = current;
+  counter.textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById("previous").disabled = current === 0;
+  document.getElementById("next").disabled = current === slides.length - 1;
+}
+document.getElementById("previous").addEventListener("click", () => showSlide(current - 1));
+document.getElementById("next").addEventListener("click", () => showSlide(current + 1));
+picker.addEventListener("change", () => showSlide(Number(picker.value)));
+document.getElementById("fullscreen").addEventListener("click", () => {
+  document.documentElement.requestFullscreen?.();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+    event.preventDefault(); showSlide(current + 1);
+  }
+  if (event.key === "ArrowLeft" || event.key === "PageUp") showSlide(current - 1);
+});
+showSlide(0);
+</script></body></html>
